@@ -1,0 +1,12 @@
+[
+  {
+    "ContainingType": "UniManage.Controllers.Api.AdminDashboardApiController",
+    "Method": "GetDashboard",
+    "RelativePath": "api/admin/dashboard",
+    "HttpMethod": "GET",
+    "IsController": true,
+    "Order": 0,
+    "Parameters": [],
+    "ReturnTypes": []
+  }
+]

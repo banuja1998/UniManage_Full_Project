@@ -1,0 +1,216 @@
+﻿@model UniManage.ViewModels.SubmitAssignmentViewModel
+
+@{
+    ViewData["Title"] = "Submit Assignment";
+}
+
+<div class="submit-page">
+    <div class="submit-card">
+        <div class="submit-header">
+            <div>
+                <h1>Submit Assignment</h1>
+                <p>Upload your file for this assignment</p>
+            </div>
+
+            <a asp-action="Assignments" class="back-btn">Back</a>
+        </div>
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert-success-custom">
+                @TempData["Success"]
+            </div>
+        }
+
+        <div class="assignment-info-box">
+            <h2>@Model.AssignmentTitle</h2>
+            <div class="course-line">@Model.CourseName (@Model.CourseCode)</div>
+            <p>@Model.Description</p>
+            <div class="due-line">
+                <strong>Due Date:</strong> @Model.DueDate.ToString("dd/MM/yyyy")
+            </div>
+        </div>
+
+        <form asp-action="SubmitAssignment" method="post" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="AssignmentId" />
+
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <div class="form-group-custom">
+                <label class="form-label-custom">Upload File</label>
+                <input type="file" name="submissionFile" class="form-control-custom" />
+            </div>
+
+            <div class="form-group-custom">
+                <label asp-for="Comments" class="form-label-custom"></label>
+                <textarea asp-for="Comments" class="form-control-custom textarea-custom" rows="5"></textarea>
+                <span asp-validation-for="Comments" class="text-danger"></span>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.ExistingFilePath))
+            {
+                <div class="existing-file-box">
+                    <strong>Current Submission:</strong>
+                    <a href="@Model.ExistingFilePath" target="_blank">View uploaded file</a>
+                </div>
+            }
+
+            <div class="form-actions-custom">
+                <a asp-action="Assignments" class="cancel-btn">Cancel</a>
+                <button type="submit" class="submit-main-btn">Submit Assignment</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+   <style>
+ .submit-page {
+    padding: 24px;
+    background: #f8fafc;
+    min-height: 100vh;
+}
+
+.submit-card {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #dbe2ea;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+.submit-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.submit-header h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.submit-header p {
+    margin: 6px 0 0;
+    color: #64748b;
+}
+
+.back-btn {
+    text-decoration: none;
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 1px solid #dbe2ea;
+    color: #0f172a;
+    font-weight: 700;
+    background: #fff;
+}
+
+.assignment-info-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.assignment-info-box h2 {
+    margin: 0 0 8px;
+    font-size: 24px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.course-line {
+    color: #64748b;
+    margin-bottom: 10px;
+}
+
+.due-line {
+    margin-top: 12px;
+    color: #334155;
+}
+
+.form-group-custom {
+    margin-bottom: 20px;
+}
+
+.form-label-custom {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.form-control-custom {
+    width: 100%;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 15px;
+    background: #fff;
+}
+
+.textarea-custom {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.existing-file-box {
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+}
+
+.form-actions-custom {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 28px;
+}
+
+.cancel-btn {
+    text-decoration: none;
+    background: #fff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+}
+
+.submit-main-btn {
+    border: none;
+    background: #020617;
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.alert-success-custom {
+    margin-bottom: 18px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.text-danger {
+    color: #dc2626;
+    font-size: 14px;
+}
+                    </style>

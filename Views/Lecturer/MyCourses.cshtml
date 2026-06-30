@@ -1,0 +1,85 @@
+@model IEnumerable<UniManage.Models.Course>
+
+@{
+    ViewData["Title"] = "Courses";
+}
+
+<div class="lecturer-page">
+    <div class="courses-section">
+        @* <div class="section-head">
+            <h2>My Courses</h2>
+            <p>Courses you are teaching</p>
+        </div> *@
+
+        <div class="courses-grid">
+            @if (Model != null && Model.Any())
+            {
+                foreach (var item in Model)
+                {
+                    var enrolledCount = item.Enrollments?.Count ?? 0;
+                    var capacity = item.Capacity;
+
+                    var gradeList = item.Enrollments?
+                    .Where(e => e.FinalGrade.HasValue)
+                    .Select(e => e.FinalGrade!.Value)
+                    .ToList() ?? new List<decimal>();
+
+                    var avgGrade = gradeList.Any() ? gradeList.Average() : 0;
+
+                    <div class="course-card">
+                        <div class="course-code">@item.CourseCode</div>
+                        <div class="course-title">@item.Title</div>
+
+                        <div class="course-desc">
+                            @(string.IsNullOrWhiteSpace(item.Description)
+                                                ? "No course description available."
+                                                : item.Description)
+                        </div>
+
+                        <div class="course-meta">
+                            <div class="meta-row">
+                                <span class="meta-label">Schedule:</span>
+                                <span class="meta-value">
+                                    @(string.IsNullOrWhiteSpace(item.ScheduleText) ? "Not set" : item.ScheduleText)
+                                </span>
+                            </div>
+
+                            <div class="meta-row">
+                                <span class="meta-label">Enrolled Students:</span>
+                                <span class="meta-value">@enrolledCount/@capacity</span>
+                            </div>
+
+                            <div class="meta-row">
+                                <span class="meta-label">Average Grade:</span>
+                                <span class="meta-value">
+                                    @(gradeList.Any() ? $"{avgGrade:0}%" : "N/A")
+                                </span>
+                            </div>
+                        </div>
+
+                        <a asp-controller="Lecturer"
+                           asp-action="ManageCourse"
+                           asp-route-id="@item.CourseId"
+                           class="manage-btn">
+                            Manage Course
+                        </a>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-card">
+                    <h3>No courses assigned</h3>
+                    <p>You do not have any teaching courses yet.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+}

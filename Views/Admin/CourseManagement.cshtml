@@ -1,0 +1,330 @@
+@model IEnumerable<UniManage.Models.Course>
+
+@{
+    ViewData["Title"] = "Courses";
+}
+
+<style>
+    .courses-page {
+        padding: 24px;
+        background: #f8fafc;
+        min-height: 100vh;
+    }
+
+    .courses-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .courses-title h2 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .courses-title p {
+        margin: 4px 0 0;
+        color: #6b7280;
+        font-size: 14px;
+    }
+
+    .add-course-btn {
+        background: #030712;
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        padding: 12px 20px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: 0.2s ease;
+    }
+
+    .add-course-btn:hover {
+        background: #111827;
+        color: #fff;
+        text-decoration: none;
+    }
+
+    .course-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 18px;
+        padding: 18px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+    }
+
+    .search-box {
+        margin-bottom: 18px;
+        position: relative;
+    }
+
+    .search-box input {
+        width: 100%;
+        padding: 14px 16px 14px 44px;
+        border: 1px solid #d1d5db;
+        border-radius: 14px;
+        outline: none;
+        font-size: 14px;
+        background: #f9fafb;
+    }
+
+    .search-box input:focus {
+        border-color: #9ca3af;
+        background: #fff;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 16px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6b7280;
+        font-size: 16px;
+    }
+
+    .table-wrap {
+        overflow-x: auto;
+    }
+
+    .modern-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 900px;
+    }
+
+    .modern-table thead th {
+        text-align: left;
+        font-size: 14px;
+        color: #111827;
+        padding: 16px 14px;
+        border-bottom: 1px solid #e5e7eb;
+        font-weight: 700;
+    }
+
+    .modern-table tbody td {
+        padding: 18px 14px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+        color: #111827;
+        font-size: 14px;
+    }
+
+    .modern-table tbody tr:hover {
+        background: #fafafa;
+    }
+
+    .course-code {
+        font-size: 16px;
+        font-weight: 600;
+        color: #0f172a;
+    }
+
+
+    .code-icon {
+        font-size: 14px;
+        color: #6b7280;
+    }
+
+    .course-name {
+        font-weight: 600;
+    }
+
+    .lecturer-name {
+        color: #374151;
+    }
+
+    .enrollment-text {
+        font-weight: 600;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .progress-track {
+        width: 90px;
+        height: 6px;
+        background: #e5e7eb;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: 999px;
+    }
+
+    .progress-low {
+        background: #22c55e;
+    }
+
+    .progress-medium {
+        background: #f59e0b;
+    }
+
+    .progress-high {
+        background: #ef4444;
+    }
+
+    .credits-badge {
+        font-weight: 600;
+    }
+
+    .action-links {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .action-btn {
+        text-decoration: none;
+        font-size: 15px;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+
+    .edit-btn {
+        color: #2563eb;
+    }
+
+    .delete-btn {
+        color: #ef4444;
+    }
+
+    .action-btn:hover {
+        opacity: 0.8;
+        text-decoration: none;
+    }
+
+    .empty-row {
+        text-align: center;
+        color: #6b7280;
+        padding: 24px 0;
+    }
+</style>
+
+<div class="courses-page">
+    <div class="courses-header">
+        <div class="courses-title">
+            <h2>Course Management</h2>
+            <p>Manage all courses in the system</p>
+        </div>
+
+        <a asp-controller="Admin" asp-action="CreateCourse" class="add-course-btn">
+            <span>+</span>
+            <span>Add New Course</span>
+        </a>
+    </div>
+
+    <div class="course-card">
+        <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="courseSearch" placeholder="Search courses..." />
+        </div>
+
+        <div class="table-wrap">
+            <table class="modern-table" id="courseTable">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Lecturer</th>
+                        <th>Enrollment</th>
+                        <th>Credits</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var item in Model)
+                        {
+                            var enrolledCount = item.Enrollments != null ? item.Enrollments.Count() : 0;
+                            var capacity = item.Capacity;
+                            var percent = capacity > 0 ? (int)((double)enrolledCount / capacity * 100) : 0;
+
+                            var progressClass = "progress-low";
+                            if (percent >= 85)
+                            {
+                                progressClass = "progress-high";
+                            }
+                            else if (percent >= 60)
+                            {
+                                progressClass = "progress-medium";
+                            }
+
+                            <tr>
+                                <td>
+                                    <div class="course-code">
+                                        <span class="code-icon">📖</span>
+                                        <span>@item.CourseCode</span>
+                                    </div>
+                                </td>
+
+                                <td class="course-name">@item.Title</td>
+
+                                <td class="lecturer-name">@(item.Lecturer?.FullName ?? "-")</td>
+
+                                <td>
+                                    <span class="enrollment-text">@enrolledCount/@capacity</span>
+                                    <div class="progress-track">
+                                        <div class="progress-fill @progressClass" style="width:@percent%"></div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="credits-badge">@item.Credits</span>
+                                </td>
+
+                                <td>
+                                    <div class="action-links">
+                                        <a asp-controller="Admin"
+                                           asp-action="EditCourse"
+                                           asp-route-id="@item.CourseId"
+                                           class="action-btn edit-btn"
+                                           title="Edit">
+                                            <i class="bi bi-pencil-square"></i>
+                                        </a>
+
+                                        <a asp-controller="Admin"
+                                           asp-action="DeleteCourse"
+                                           asp-route-id="@item.CourseId"
+                                           class="action-btn delete-btn"
+                                           title="Delete"
+                                           onclick="return confirm('Are you sure you want to delete this course?');">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="empty-row">No courses found.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById("courseSearch").addEventListener("keyup", function () {
+        const value = this.value.toLowerCase();
+        const rows = document.querySelectorAll("#courseTable tbody tr");
+
+        rows.forEach(row => {
+            const text = row.innerText.toLowerCase();
+            row.style.display = text.includes(value) ? "" : "none";
+        });
+    });
+</script>

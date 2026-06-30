@@ -1,0 +1,57 @@
+﻿@model UniManage.ViewModels.EditUserViewModel
+
+@{
+    ViewData["Title"] = "Edit User";
+}
+
+<div class="page-header">
+    <h1>Edit User</h1>
+    <p>Update user details</p>
+</div>
+
+<div class="card" style="max-width:700px;">
+    <form asp-action="EditUser" method="post">
+        <input type="hidden" asp-for="UserId" />
+
+
+        <div class="grid-2">
+         
+
+            <div class="form-group">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label asp-for="Password"></label>
+                <input asp-for="Password" type="password" class="form-control" />
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Role"></label>
+                <select asp-for="Role" asp-items="Html.GetEnumSelectList<UniManage.Models.UserRole>()" class="form-control"></select>
+                <span asp-validation-for="Role" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>
+                <input asp-for="IsActive" type="checkbox" style="width:auto;" />
+                Active User
+            </label>
+        </div>
+
+        <div class="row-between" style="margin-top:20px;">
+            <a asp-action="UserManagement" class="btn secondary">Back</a>
+            <button type="submit" class="btn">Save Changes</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

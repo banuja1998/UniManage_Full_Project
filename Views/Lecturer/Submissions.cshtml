@@ -1,0 +1,123 @@
+@model IEnumerable<UniManage.Models.Submission>
+
+@{
+    ViewData["Title"] = "Submissions";
+    var currentFilter = (ViewBag.CurrentFilter as string ?? "all").ToLower();
+}
+
+<div class="submissions-page">
+    @* <div class="submissions-header">
+        <div>
+            <h1>Submissions</h1>
+            <p>Welcome back, @User.Identity?.Name</p>
+        </div>
+    </div> *@
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert success-alert">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert error-alert">@TempData["Error"]</div>
+    }
+
+    <div class="submission-tabs">
+        <a asp-action="Submissions" asp-route-filter="all"
+           class="tab-btn @(currentFilter == "all" ? "active" : "")">
+            All Submissions
+        </a>
+
+        <a asp-action="Submissions" asp-route-filter="pending"
+           class="tab-btn @(currentFilter == "pending" ? "active" : "")">
+            Pending Review
+        </a>
+
+        <a asp-action="Submissions" asp-route-filter="graded"
+           class="tab-btn @(currentFilter == "graded" ? "active" : "")">
+            Graded
+        </a>
+    </div>
+
+    <div class="submission-list">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                var isGraded = item.Grade.HasValue;
+
+                <div class="submission-card">
+                    <div class="submission-left">
+                        <div class="file-icon-box">
+                            <span class="file-icon">📄</span>
+                        </div>
+
+                        <div class="submission-details">
+                            <div class="submission-topline">
+                                <h3>@(item.Student?.FullName ?? "Unknown Student")</h3>
+                                <span class="status-mini">
+                                    @(isGraded ? "✅" : "🕒")
+                                </span>
+                            </div>
+
+                            <div class="submission-meta">
+                                <div>Student ID: @(item.Student?.RegistrationNumber ?? "-")</div>
+                                <div>@(item.Assignment?.Title ?? "-")</div>
+                                <div class="submitted-date">
+                                    Submitted: @item.SubmittedAt.ToString("dd/MM/yyyy")
+                                </div>
+                            </div>
+
+                            <div class="submission-actions">
+                                @if (!string.IsNullOrWhiteSpace(item.FilePath))
+                                {
+                                    <a href="@item.FilePath" target="_blank" class="outline-btn">
+                                        View Submission
+                                    </a>
+                                }
+                                else
+                                {
+                                    <button type="button" class="outline-btn disabled-btn" disabled>
+                                        No File
+                                    </button>
+                                }
+
+                                @if (!isGraded)
+                                {
+                                    <a asp-action="GradeSubmission"
+                                       asp-route-id="@item.SubmissionId"
+                                       class="dark-btn">
+                                        Grade Now
+                                    </a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="submission-right">
+                        @if (isGraded)
+                        {
+                            <span class="status-badge graded">
+                                Grade: @item.Grade.Value.ToString("0.##")/100
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="status-badge pending">
+                                Pending Review
+                            </span>
+                        }
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="empty-submissions">
+                <h3>No submissions found</h3>
+                <p>There are no submissions for this filter.</p>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,11 @@
+UniManage/
+  Controllers/
+  Data/
+  Models/
+  Services/
+  ViewModels/
+  Views/
+  wwwroot/css/
+  Database/UniManageDB.sql
+  Program.cs
+  appsettings.json

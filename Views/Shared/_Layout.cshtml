@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - UniManage</title>
+
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+    @{
+        var isAuthenticated = User?.Identity?.IsAuthenticated == true;
+
+        var role = isAuthenticated
+        ? User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value ?? ""
+        : "";
+
+        var userName = isAuthenticated
+        ? User.Identity?.Name ?? "User"
+        : "Guest";
+
+        var displayRole = role switch
+        {
+                    "Admin" => "Administrator",
+                    "Administrator" => "Administrator",
+                    "Student" => "Student",
+                    "Lecturer" => "Lecturer",
+            _ => ""
+        };
+
+        var avatarLetter = !string.IsNullOrWhiteSpace(userName)
+        ? userName.Substring(0, 1).ToUpper()
+        : "U";
+
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+        var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+        Func<string, string, string> isActive = (controller, action) =>
+        currentController.Equals(controller, StringComparison.OrdinalIgnoreCase) &&
+        currentAction.Equals(action, StringComparison.OrdinalIgnoreCase)
+        ? "active"
+        : "";
+
+        Func<string, string[], string> isActiveGroup = (controller, actions) =>
+        currentController.Equals(controller, StringComparison.OrdinalIgnoreCase) &&
+        actions.Any(a => currentAction.Equals(a, StringComparison.OrdinalIgnoreCase))
+        ? "active"
+        : "";
+    }
+
+    <div class="app-shell">
+        @if (isAuthenticated)
+        {
+            <aside class="sidebar">
+                <div class="brand-wrap">
+                    <div class="brand-icon">
+                        <i class="bi bi-mortarboard"></i>
+                    </div>
+                    <div class="brand">UniManage</div>
+                </div>
+
+                <nav class="menu">
+                    @if (role == "Student")
+                    {
+                        <a asp-controller="Student" asp-action="Dashboard" class="@isActive("Student", "Dashboard")">
+                            <i class="bi bi-grid"></i>
+                            <span>Dashboard</span>
+                        </a>
+
+                        <a asp-controller="Student" asp-action="MyCourses" class="@isActive("Student", "MyCourses")">
+                            <i class="bi bi-book"></i>
+                            <span>My Courses</span>
+                        </a>
+
+                        <a asp-controller="Student" asp-action="BrowseCourses" class="@isActive("Student", "BrowseCourses")">
+                            <i class="bi bi-search"></i>
+                            <span>Browse Courses</span>
+                        </a>
+
+                        <a asp-controller="Student" asp-action="Assignments" class="@isActiveGroup("Student", new[] { "Assignments", "AssignmentDetails", "SubmitAssignment" })">
+                            <i class="bi bi-journal-text"></i>
+                            <span>Assignments</span>
+                        </a>
+
+                        <a asp-controller="Student" asp-action="Messages" class="@isActiveGroup("Student", new[] { "Messages", "Inbox", "ComposeMessage", "MessageDetails" })">
+                            <i class="bi bi-chat-dots"></i>
+                            <span>Messages</span>
+                        </a>
+                    }
+                    else if (role == "Lecturer")
+                    {
+                        <a asp-controller="Lecturer" asp-action="Dashboard" class="@isActive("Lecturer", "Dashboard")">
+                            <i class="bi bi-grid"></i>
+                            <span>Dashboard</span>
+                        </a>
+
+                        <a asp-controller="Lecturer" asp-action="MyCourses" class="@isActiveGroup("Lecturer", new[] { "MyCourses", "CourseDetails", "ManageCourse", "Students", "Assignments" })">
+                            <i class="bi bi-book"></i>
+                            <span>My Courses</span>
+                        </a>
+
+                        <a asp-controller="Lecturer" asp-action="Submissions" class="@isActiveGroup("Lecturer", new[] { "Submissions", "MarkSubmission", "ViewSubmission" })">
+                            <i class="bi bi-file-earmark-check"></i>
+                            <span>Submissions</span>
+                        </a>
+
+                        <a asp-controller="Lecturer" asp-action="Messages" class="@isActiveGroup("Lecturer", new[] { "Messages", "Inbox", "ComposeMessage", "MessageDetails" })">
+                            <i class="bi bi-chat-dots"></i>
+                            <span>Messages</span>
+                        </a>
+
+                        <a asp-controller="Lecturer" asp-action="Reports" class="@isActive("Lecturer", "Reports")">
+                            <i class="bi bi-bar-chart"></i>
+                            <span>Reports</span>
+                        </a>
+                    }
+                    else if (role == "Administrator" || role == "Admin")
+                    {
+                        <a asp-controller="Admin" asp-action="Dashboard" class="@isActive("Admin", "Dashboard")">
+                            <i class="bi bi-grid"></i>
+                            <span>Dashboard</span>
+                        </a>
+
+                        <a asp-controller="Admin" asp-action="CourseManagement" class="@isActiveGroup("Admin", new[] { "CourseManagement", "CreateCourse", "EditCourse", "DeleteCourse" })">
+                            <i class="bi bi-book"></i>
+                            <span>Course Management</span>
+                        </a>
+
+                        <a asp-controller="Admin" asp-action="UserManagement" class="@isActiveGroup("Admin", new[] { "UserManagement", "CreateUser", "EditUser", "DeleteUser" })">
+                            <i class="bi bi-people"></i>
+                            <span>User Management</span>
+                        </a>
+
+                        <a asp-controller="Admin" asp-action="Reports" class="@isActiveGroup("Admin", new[] { "Reports", "Analytics" })">
+                            <i class="bi bi-bar-chart-line"></i>
+                            <span>Reports & Analytics</span>
+                        </a>
+
+                        <a asp-controller="Admin" asp-action="Settings" class="@isActive("Admin", "Settings")">
+                            <i class="bi bi-gear"></i>
+                            <span>System Settings</span>
+                        </a>
+                    }
+                </nav>
+
+                <a class="logout" asp-controller="Account" asp-action="Logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Logout</span>
+                </a>
+            </aside>
+        }
+
+        <div class="content-area">
+            @if (isAuthenticated)
+            {
+                <header class="topbar">
+                    <div class="topbar-left">
+                        <h1>@ViewData["Title"]</h1>
+                        <p>Welcome back, @userName</p>
+                    </div>
+
+                    <div class="topbar-right">
+                        <button class="notification-btn" type="button">
+                            <i class="bi bi-bell"></i>
+                            <span class="notification-dot"></span>
+                        </button>
+
+                        <div class="profile-box">
+                            <div class="profile-avatar">@avatarLetter</div>
+                            <div class="profile-info">
+                                <div class="profile-name">@userName</div>
+                                <div class="profile-role">@displayRole</div>
+                            </div>
+                        </div>
+                    </div>
+                </header>
+            }
+
+            <main class="main-content @(isAuthenticated ? "with-sidebar-layout" : "auth-page")">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

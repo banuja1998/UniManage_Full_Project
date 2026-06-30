@@ -1,0 +1,222 @@
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<link rel="stylesheet" href="~/css/admin-dashboard.css" />
+
+<div class="dashboard-page">
+    @* <div class="page-header">
+        <div>
+            <h1>Dashboard</h1>
+            <p>Welcome back, @User.Identity?.Name</p>
+        </div>
+    </div> *@
+
+    <div class="stats-grid">
+        <div class="stat-card blue">
+            <div class="stat-icon">👥</div>
+            <div>
+                <h2 id="totalStudents">0</h2>
+                <p>Total Students</p>
+            </div>
+        </div>
+
+        <div class="stat-card green">
+            <div class="stat-icon">📘</div>
+            <div>
+                <h2 id="activeCourses">0</h2>
+                <p>Active Courses</p>
+            </div>
+        </div>
+
+        <div class="stat-card purple">
+            <div class="stat-icon">🎓</div>
+            <div>
+                <h2 id="activeLecturers">0</h2>
+                <p>Active Lecturers</p>
+            </div>
+        </div>
+
+        <div class="stat-card orange">
+            <div class="stat-icon">📈</div>
+            <div>
+                <h2 id="avgEnrollment">0</h2>
+                <p>Avg. Enrollment</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="chart-grid">
+        <div class="dashboard-card">
+            <div class="card-title">Enrollment Trend</div>
+            <canvas id="enrollmentTrendChart"></canvas>
+        </div>
+
+        <div class="dashboard-card">
+            <div class="card-title">Popular Courses</div>
+            <canvas id="popularCoursesChart"></canvas>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+        <div class="card-title">System Overview</div>
+        <div class="overview-grid">
+            <div class="overview-box blue">
+                <div class="overview-label">Student Growth</div>
+                <div class="overview-value" id="studentGrowth">0% this month</div>
+                <div class="progress-bar">
+                    <div class="progress-fill blue-fill" id="studentGrowthBar"></div>
+                </div>
+            </div>
+
+            <div class="overview-box green">
+                <div class="overview-label">Course Completion</div>
+                <div class="overview-value" id="courseCompletion">0% average</div>
+                <div class="progress-bar">
+                    <div class="progress-fill green-fill" id="courseCompletionBar"></div>
+                </div>
+            </div>
+
+            <div class="overview-box purple">
+                <div class="overview-label">System Usage</div>
+                <div class="overview-value" id="systemUsage">0% uptime</div>
+                <div class="progress-bar">
+                    <div class="progress-fill purple-fill" id="systemUsageBar"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+        <div class="card-title">Quick Actions</div>
+        <div class="actions-grid">
+            <a asp-controller="Admin" asp-action="CreateCourse" class="action-box blue">
+                <span>📘</span>
+                <strong>Create Course</strong>
+            </a>
+
+            <a asp-controller="Admin" asp-action="CreateUser" class="action-box green">
+                <span>👥</span>
+                <strong>Add User</strong>
+            </a>
+
+            <a asp-controller="Admin" asp-action="Reports" class="action-box purple">
+                <span>📊</span>
+                <strong>View Reports</strong>
+            </a>
+
+            <a asp-controller="Admin" asp-action="Reports" class="action-box orange">
+                <span>📈</span>
+                <strong>Analytics</strong>
+            </a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let enrollmentChart;
+        let popularChart;
+
+        async function loadAdminDashboard() {
+            try {
+                const response = await fetch('/api/admin/dashboard');
+                if (!response.ok) {
+                    throw new Error('Failed to load dashboard data');
+                }
+
+                const data = await response.json();
+
+                document.getElementById('totalStudents').textContent = data.totalStudents;
+                document.getElementById('activeCourses').textContent = data.activeCourses;
+                document.getElementById('activeLecturers').textContent = data.activeLecturers;
+                document.getElementById('avgEnrollment').textContent = data.averageEnrollment;
+
+                document.getElementById('studentGrowth').textContent = `+${data.studentGrowthPercent}% this month`;
+                document.getElementById('courseCompletion').textContent = `${data.courseCompletionPercent}% average`;
+                document.getElementById('systemUsage').textContent = `${data.systemUsagePercent}% uptime`;
+
+                document.getElementById('studentGrowthBar').style.width = `${data.studentGrowthPercent}%`;
+                document.getElementById('courseCompletionBar').style.width = `${data.courseCompletionPercent}%`;
+                document.getElementById('systemUsageBar').style.width = `${data.systemUsagePercent}%`;
+
+                renderEnrollmentChart(data.enrollmentMonths, data.enrollmentTrend);
+                renderPopularCoursesChart(data.popularCourseLabels, data.popularCourseValues);
+            }
+            catch (error) {
+                console.error(error);
+            }
+        }
+
+        function renderEnrollmentChart(labels, values) {
+            const ctx = document.getElementById('enrollmentTrendChart').getContext('2d');
+
+            if (enrollmentChart) {
+                enrollmentChart.destroy();
+            }
+
+            enrollmentChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Enrollments',
+                        data: values,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.08)',
+                        tension: 0.35,
+                        fill: false,
+                        pointRadius: 4,
+                        pointHoverRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderPopularCoursesChart(labels, values) {
+            const ctx = document.getElementById('popularCoursesChart').getContext('2d');
+
+            if (popularChart) {
+                popularChart.destroy();
+            }
+
+            popularChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Students',
+                        data: values,
+                        backgroundColor: '#10b981',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', loadAdminDashboard);
+    </script>
+}

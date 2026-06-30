@@ -1,0 +1,392 @@
+@model UniManage.ViewModels.StudentAssignmentsViewModel
+
+@{
+    ViewData["Title"] = "Assignments";
+    var userName = User?.Identity?.Name ?? "Student";
+}
+
+<div class="student-assignments-page">
+    @* <div class="assignments-header">
+        <div>
+            <h1>Assignments</h1>
+            <p>Welcome back, @userName</p>
+        </div>
+    </div> *@
+
+    <div class="assignment-tabs">
+        <a asp-action="Assignments"
+           asp-route-tab="all"
+           class="tab-btn @(Model.ActiveTab == "all" ? "active" : "")">
+            All Assignments
+        </a>
+
+        <a asp-action="Assignments"
+           asp-route-tab="pending"
+           class="tab-btn @(Model.ActiveTab == "pending" ? "active" : "")">
+            Pending
+        </a>
+
+        <a asp-action="Assignments"
+           asp-route-tab="submitted"
+           class="tab-btn @(Model.ActiveTab == "submitted" ? "active" : "")">
+            Submitted
+        </a>
+    </div>
+
+    <div class="assignments-list">
+        @if (Model.Assignments != null && Model.Assignments.Any())
+        {
+            foreach (var item in Model.Assignments)
+            {
+                var daysLeft = (item.DueDate.Date - DateTime.Today).Days;
+                var isLate = !item.IsSubmitted && daysLeft < 0;
+
+                <div class="assignment-card">
+                    <div class="assignment-card-top">
+                        <div class="assignment-main">
+                            <div class="assignment-title-row">
+                                <span class="assignment-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M8 3h6l5 5v13a1 1 0 0 1-1 1H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path>
+                                        <path d="M14 3v6h6"></path>
+                                    </svg>
+                                </span>
+
+                                <h3>@item.Title</h3>
+
+                                @if (item.IsSubmitted)
+                                {
+                                    <span class="inline-check">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M20 6L9 17l-5-5"></path>
+                                        </svg>
+                                    </span>
+                                }
+                            </div>
+
+                            <div class="assignment-course">
+                                @item.CourseName (@item.CourseCode)
+                            </div>
+
+                            <div class="assignment-description">
+                                @item.Description
+                            </div>
+
+                            <div class="assignment-meta">
+                                <span>
+                                    <strong>Due Date:</strong> @item.DueDate.ToString("dd/MM/yyyy")
+                                    @if (!item.IsSubmitted)
+                                    {
+                                        if (daysLeft >= 0)
+                                        {
+                                            <span class="days-left">(@daysLeft days left)</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="days-late">(Overdue)</span>
+                                        }
+                                    }
+                                </span>
+
+                                <span><strong>Points:</strong> @item.Points</span>
+
+                                @if (item.IsSubmitted && item.Grade.HasValue)
+                                {
+                                    <span><strong>Grade:</strong> <span class="grade-text">@item.Grade/@item.Points</span></span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="assignment-action">
+                            @if (item.IsSubmitted)
+                            {
+                                <span class="status-badge submitted">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20 6L9 17l-5-5"></path>
+                                    </svg>
+                                    Submitted
+                                </span>
+                            }
+                            else
+                            {
+                                <a asp-action="SubmitAssignment"
+                                   asp-route-id="@item.AssignmentId"
+                                   class="submit-btn">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 16V4"></path>
+                                        <path d="M8 8l4-4 4 4"></path>
+                                        <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path>
+                                    </svg>
+                                    Submit
+                                </a>
+                            }
+                        </div>
+                    </div>
+
+                    @if (item.IsSubmitted && !string.IsNullOrWhiteSpace(item.Feedback))
+                    {
+                        <div class="feedback-box">
+                            <strong>Feedback:</strong> @item.Feedback
+                        </div>
+                    }
+                </div>
+            }
+        }
+        else
+        {
+            <div class="empty-state">
+                No assignments found.
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+                    <style>
+
+                        .student-assignments-page {
+    padding: 24px;
+    background: #f8fafc;
+    min-height: 100vh;
+}
+
+.assignments-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.assignments-header h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.assignments-header p {
+    margin: 6px 0 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.assignment-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #fff;
+    border: 1px solid #dbe2ea;
+    border-radius: 16px;
+    padding: 8px;
+    margin-bottom: 24px;
+}
+
+.tab-btn {
+    text-decoration: none;
+    color: #0f172a;
+    font-weight: 700;
+    font-size: 15px;
+    padding: 12px 18px;
+    border-radius: 12px;
+    transition: all 0.2s ease;
+}
+
+.tab-btn:hover {
+    background: #f1f5f9;
+    color: #0f172a;
+}
+
+.tab-btn.active {
+    background: #020617;
+    color: #fff;
+    box-shadow: 0 6px 16px rgba(2, 6, 23, 0.18);
+}
+
+.assignments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.assignment-card {
+    background: #fff;
+    border: 1px solid #dbe2ea;
+    border-radius: 18px;
+    padding: 20px 24px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+}
+
+.assignment-card-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.assignment-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.assignment-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+        .assignment-title-row h3 {
+            margin: 0;
+            font-size: 20px; /* was ~28px */
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+    .assignment-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .assignment-icon svg {
+            width: 16px;
+            height: 16px;
+      }
+
+.inline-check svg {
+    width: 20px;
+    height: 20px;
+    color: #22c55e;
+}
+
+.assignment-course {
+    font-size: 15px;
+    color: #64748b;
+    margin-bottom: 8px;
+}
+
+.assignment-description {
+    font-size: 16px;
+    color: #0f172a;
+    margin-bottom: 14px;
+}
+
+.assignment-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 22px;
+    font-size: 15px;
+    color: #334155;
+}
+
+.days-left {
+    color: #0f172a;
+    font-weight: 600;
+    margin-left: 4px;
+}
+
+.days-late {
+    color: #dc2626;
+    font-weight: 700;
+    margin-left: 4px;
+}
+
+.grade-text {
+    color: #16a34a;
+    font-weight: 800;
+}
+
+.assignment-action {
+    min-width: 140px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.submit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #020617;
+    color: #fff;
+    text-decoration: none;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    transition: all 0.2s ease;
+}
+
+.submit-btn:hover {
+    background: #0f172a;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.submit-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border-radius: 12px;
+    padding: 10px 16px;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.status-badge.submitted {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.status-badge svg {
+    width: 16px;
+    height: 16px;
+}
+
+.feedback-box {
+    margin-top: 18px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    color: #1e3a8a;
+    font-size: 14px;
+}
+
+.empty-state {
+    background: #fff;
+    border: 1px solid #dbe2ea;
+    border-radius: 16px;
+    padding: 28px;
+    text-align: center;
+    color: #64748b;
+    font-weight: 600;
+}
+
+    @@media (max-width: 900px){
+    .assignment-card-top {
+        flex-direction: column;
+    }
+
+    .assignment-action {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .assignment-title-row h3 {
+        font-size: 22px;
+    }
+}
+                 
+    
+    </style>

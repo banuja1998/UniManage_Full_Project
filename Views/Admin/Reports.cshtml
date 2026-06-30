@@ -1,0 +1,201 @@
+@{
+    ViewData["Title"] = "Reports";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="page-header">
+    <h1>Reports&Analytics</h1>
+    <p>System-wide reports and analytics</p>
+</div>
+
+<div class="reports-grid">
+    <div class="report-card summary-card">
+        <h3>Total Students</h3>
+        <p id="totalStudents">0</p>
+    </div>
+
+    <div class="report-card summary-card">
+        <h3>Total Lecturers</h3>
+        <p id="totalLecturers">0</p>
+    </div>
+
+    <div class="report-card summary-card">
+        <h3>Total Courses</h3>
+        <p id="totalCourses">0</p>
+    </div>
+
+    <div class="report-card summary-card">
+        <h3>Total Enrollments</h3>
+        <p id="totalEnrollments">0</p>
+    </div>
+
+    <div class="report-card summary-card">
+        <h3>Total Assignments</h3>
+        <p id="totalAssignments">0</p>
+    </div>
+
+    <div class="report-card summary-card">
+        <h3>Total Submissions</h3>
+        <p id="totalSubmissions">0</p>
+    </div>
+</div>
+
+<div class="chart-section">
+    <div class="chart-card">
+        <h3>Course Popularity</h3>
+        <canvas id="coursePopularityChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+        <h3>Top Student Performance</h3>
+        <canvas id="studentPerformanceChart"></canvas>
+    </div>
+
+    <div class="chart-card">
+        <h3>Workload Analysis</h3>
+        <canvas id="workloadChart"></canvas>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        let courseChartInstance = null;
+        let studentChartInstance = null;
+        let workloadChartInstance = null;
+
+        async function loadReports() {
+            try {
+                const response = await fetch('/Admin/GetReportsData');
+                if (!response.ok) {
+                    throw new Error('Failed to load reports data.');
+                }
+
+                const data = await response.json();
+
+                // Summary
+                document.getElementById('totalStudents').textContent = data.summary.totalStudents;
+                document.getElementById('totalLecturers').textContent = data.summary.totalLecturers;
+                document.getElementById('totalCourses').textContent = data.summary.totalCourses;
+                document.getElementById('totalEnrollments').textContent = data.summary.totalEnrollments;
+                document.getElementById('totalAssignments').textContent = data.summary.totalAssignments;
+                document.getElementById('totalSubmissions').textContent = data.summary.totalSubmissions;
+
+                // Course popularity chart
+                const courseLabels = data.coursePopularity.map(x => x.course);
+                const courseValues = data.coursePopularity.map(x => x.enrolledStudents);
+
+                if (courseChartInstance) {
+                    courseChartInstance.destroy();
+                }
+
+                courseChartInstance = new Chart(document.getElementById('coursePopularityChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: courseLabels,
+                        datasets: [{
+                            label: 'Enrolled Students',
+                            data: courseValues,
+                            backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                            borderRadius: 8
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { display: true }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+
+                // Student performance chart
+                const studentLabels = data.studentPerformance.map(x => x.student);
+                const studentValues = data.studentPerformance.map(x => x.averageGrade);
+
+                if (studentChartInstance) {
+                    studentChartInstance.destroy();
+                }
+
+                studentChartInstance = new Chart(document.getElementById('studentPerformanceChart'), {
+                    type: 'line',
+                    data: {
+                        labels: studentLabels,
+                        datasets: [{
+                            label: 'Average Grade',
+                            data: studentValues,
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                            fill: true,
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { display: true }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                suggestedMax: 100
+                            }
+                        }
+                    }
+                });
+
+                // Workload chart
+                const workloadLabels = data.workloadAnalysis.map(x => x.course);
+                const assignmentValues = data.workloadAnalysis.map(x => x.assignments);
+                const submissionValues = data.workloadAnalysis.map(x => x.submissions);
+
+                if (workloadChartInstance) {
+                    workloadChartInstance.destroy();
+                }
+
+                workloadChartInstance = new Chart(document.getElementById('workloadChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: workloadLabels,
+                        datasets: [
+                            {
+                                label: 'Assignments',
+                                data: assignmentValues,
+                                backgroundColor: 'rgba(245, 158, 11, 0.7)',
+                                borderRadius: 8
+                            },
+                            {
+                                label: 'Submissions',
+                                data: submissionValues,
+                                backgroundColor: 'rgba(139, 92, 246, 0.7)',
+                                borderRadius: 8
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { display: true }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+
+            } catch (error) {
+                console.error(error);
+                alert('Unable to load reports data.');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadReports);
+    </script>
+}

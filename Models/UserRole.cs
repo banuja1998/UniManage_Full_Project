@@ -1,0 +1,1 @@
+namespace UniManage.Models { public enum UserRole { Student = 1, Lecturer = 2, Administrator = 3 } }

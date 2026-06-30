@@ -1,0 +1,519 @@
+@model UniManage.ViewModels.LecturerDashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="lecturer-dashboard">
+    @* <div class="dashboard-header">
+        <h1>Dashboard</h1>
+        <p>Welcome back, @Model.LecturerName</p>
+    </div> *@
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                </svg>
+            </div>
+            <div>
+                <div class="stat-value">@Model.TeachingCoursesCount</div>
+                <div class="stat-label">Teaching Courses</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="10" cy="7" r="4"></circle>
+                    <path d="M20 8v6"></path>
+                    <path d="M23 11h-6"></path>
+                </svg>
+            </div>
+            <div>
+                <div class="stat-value">@Model.TotalStudentsCount</div>
+                <div class="stat-label">Total Students</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon orange">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <path d="M14 2v6h6"></path>
+                    <path d="M16 13H8"></path>
+                    <path d="M16 17H8"></path>
+                    <path d="M10 9H8"></path>
+                </svg>
+            </div>
+            <div>
+                <div class="stat-value">@Model.PendingReviewsCount</div>
+                <div class="stat-label">Pending Reviews</div>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 17 9 11 13 15 21 7"></polyline>
+                    <polyline points="14 7 21 7 21 14"></polyline>
+                </svg>
+            </div>
+            <div>
+                <div class="stat-value">@Model.AverageGrade.ToString("0.0")%</div>
+                <div class="stat-label">Average Grade</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-grid">
+        <div class="panel-card">
+            <div class="panel-title">My Courses</div>
+
+            @if (Model.MyCourses != null && Model.MyCourses.Any())
+            {
+                @foreach (var course in Model.MyCourses)
+                {
+                    <div class="course-card">
+                        <div class="course-head">
+                            <div>
+                                <div class="course-code">@course.CourseCode</div>
+                                <div class="course-title">@course.CourseTitle</div>
+                            </div>
+
+                            <a asp-controller="Lecturer"
+                               asp-action="CourseDetails"
+                               asp-route-id="@course.CourseId"
+                               class="mini-icon-link"
+                               title="Open course">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                                </svg>
+                            </a>
+                        </div>
+
+                        <div class="course-stats">
+                            <div>
+                                <span class="small-label">Enrolled</span>
+                                <strong>@course.EnrolledStudents</strong>
+                            </div>
+                            <div>
+                                <span class="small-label">Pending</span>
+                                <strong>@course.PendingSubmissions</strong>
+                            </div>
+                            <div>
+                                <span class="small-label">Avg Grade</span>
+                                <strong>@course.AverageGrade.ToString("0")%</strong>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-box">No courses</div>
+            }
+        </div>
+
+        <!-- 🔥 FIXED: RECENT SUBMISSIONS (MARKING PART) -->
+        <div class="panel-card">
+            <div class="panel-title">Recent Submissions</div>
+
+            @if (Model.RecentSubmissions != null && Model.RecentSubmissions.Any())
+            {
+                foreach (var item in Model.RecentSubmissions)
+                {
+                    <div class="submission-card">
+                        <div class="submission-top">
+                            <div class="student-name">@item.StudentName</div>
+
+                            @if (item.Grade.HasValue)
+                            {
+                                <span class="status-badge graded">
+                                    Graded: @item.Grade
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="status-badge pending">
+                                    Pending
+                                </span>
+                            }
+                        </div>
+
+                        <div class="assignment-name">@item.AssignmentTitle</div>
+                        <div class="submitted-date">
+                            Submitted: @item.SubmittedAt.ToString("dd/MM/yyyy")
+                        </div>
+
+                        <!-- 🔥 MARK BUTTON -->
+                        <div class="mark-action">
+                            <a asp-controller="Lecturer"
+                               asp-action="GradeSubmission"
+                               asp-route-id="@item.SubmissionId"
+                               class="mark-btn">
+                                @(item.Grade.HasValue ? "View Mark" : "Mark Now")
+                            </a>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="empty-box">No submissions</div>
+            }
+        </div>
+
+    </section>
+    </section>
+
+    <section class="quick-panel">
+        <div class="panel-title">Quick Actions</div>
+
+        <div class="quick-grid">
+            <a asp-controller="Lecturer" asp-action="CreateAssignment" class="quick-card quick-blue">
+                <div class="quick-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <path d="M14 2v6h6"></path>
+                        <line x1="12" y1="18" x2="12" y2="12"></line>
+                        <line x1="9" y1="15" x2="15" y2="15"></line>
+                    </svg>
+                </div>
+                <div>
+                    <div class="quick-title">Create Assignment</div>
+                    <div class="quick-text">Add new assignment to course</div>
+                </div>
+            </a>
+
+            <a asp-controller="Lecturer" asp-action="UploadMaterial" class="quick-card quick-green">
+                <div class="quick-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 3v12"></path>
+                        <path d="M7 10l5 5 5-5"></path>
+                        <path d="M5 21h14"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="quick-title">Upload Materials</div>
+                    <div class="quick-text">Share course resources</div>
+                </div>
+            </a>
+
+            <a asp-controller="Lecturer" asp-action="Students" class="quick-card quick-purple">
+                <div class="quick-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="8.5" cy="7" r="4"></circle>
+                        <path d="M20 8v6"></path>
+                        <path d="M23 11h-6"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="quick-title">View Students</div>
+                    <div class="quick-text">Manage student list</div>
+                </div>
+            </a>
+        </div>
+    </section>
+</div>
+
+<style>
+    .lecturer-dashboard {
+        padding: 28px;
+        background: #f8fafc;
+        min-height: calc(100vh - 70px);
+    }
+
+    .dashboard-header {
+        margin-bottom: 24px;
+    }
+
+        .dashboard-header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .dashboard-header p {
+            margin: 6px 0 0;
+            color: #64748b;
+            font-size: 15px;
+        }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+        margin-bottom: 22px;
+    }
+
+    .stat-card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 18px;
+        padding: 22px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-height: 110px;
+    }
+
+    .stat-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .stat-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .stat-icon.blue {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+
+        .stat-icon.green {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .stat-icon.orange {
+            background: #ffedd5;
+            color: #f97316;
+        }
+
+        .stat-icon.purple {
+            background: #f3e8ff;
+            color: #9333ea;
+        }
+
+    .stat-value {
+        font-size: 36px;
+        font-weight: 800;
+        color: #0f172a;
+        line-height: 1;
+        margin-bottom: 8px;
+    }
+
+    .stat-label {
+        font-size: 15px;
+        color: #64748b;
+        line-height: 1.4;
+    }
+
+    .content-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 22px;
+        margin-bottom: 22px;
+    }
+
+    .panel-card,
+    .quick-panel {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 18px;
+        padding: 20px;
+    }
+
+    .panel-title {
+        font-size: 18px;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 18px;
+    }
+
+    .course-card,
+    .submission-card {
+        background: #f8fafc;
+        border: 1px solid #dbe3ee;
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 14px;
+    }
+
+        .course-card:last-child,
+        .submission-card:last-child {
+            margin-bottom: 0;
+        }
+
+    .course-head,
+    .submission-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .course-code,
+    .student-name {
+        font-size: 16px;
+        font-weight: 800;
+        color: #0f172a;
+    }
+
+    .course-title,
+    .assignment-name,
+    .submitted-date {
+        font-size: 14px;
+        color: #64748b;
+        margin-top: 4px;
+    }
+
+    .course-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-top: 16px;
+    }
+
+    .small-label {
+        display: block;
+        font-size: 12px;
+        color: #64748b;
+        margin-bottom: 5px;
+    }
+
+    .mini-icon-link {
+        color: #64748b;
+        text-decoration: none;
+    }
+
+        .mini-icon-link svg {
+            width: 18px;
+            height: 18px;
+        }
+
+    .status-badge {
+        padding: 7px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+        .status-badge.pending {
+            background: #ffedd5;
+            color: #f97316;
+        }
+
+        .status-badge.graded {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+    .empty-box {
+        padding: 18px;
+        border: 1px dashed #cbd5e1;
+        border-radius: 14px;
+        background: #f8fafc;
+        color: #64748b;
+    }
+
+    .quick-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 14px;
+    }
+
+    .quick-card {
+        text-decoration: none;
+        border-radius: 14px;
+        border: 1px solid;
+        padding: 18px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-height: 90px;
+        transition: all 0.2s ease;
+    }
+
+        .quick-card:hover {
+            transform: translateY(-2px);
+        }
+
+    .quick-blue {
+        background: #eff6ff;
+        border-color: #bfdbfe;
+        color: #2563eb;
+    }
+
+    .quick-green {
+        background: #f0fdf4;
+        border-color: #bbf7d0;
+        color: #16a34a;
+    }
+
+    .quick-purple {
+        background: #faf5ff;
+        border-color: #e9d5ff;
+        color: #9333ea;
+    }
+
+    .quick-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: rgba(255,255,255,0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+        .quick-icon svg {
+            width: 20px;
+            height: 20px;
+        }
+
+    .quick-title {
+        font-size: 16px;
+        font-weight: 800;
+        color: #0f172a;
+        margin-bottom: 4px;
+    }
+
+    .quick-text {
+        font-size: 14px;
+        color: #64748b;
+    }
+
+    @@media (max-width: 1200px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .content-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .quick-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .lecturer-dashboard {
+            padding: 18px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .course-stats {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

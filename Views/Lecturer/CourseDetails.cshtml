@@ -1,0 +1,108 @@
+﻿@model UniManage.Models.Course
+
+@{
+    ViewData["Title"] = "Course Details";
+
+    var enrolledCount = Model.Enrollments?.Count ?? 0;
+    var submissionCount = Model.Assignments?.SelectMany(a => a.Submissions ?? new List<Submission>()).Count() ?? 0;
+    var gradeList = Model.Enrollments?
+        .Where(e => e.FinalGrade.HasValue)
+        .Select(e => e.FinalGrade!.Value)
+        .ToList() ?? new List<decimal>();
+
+    var avgGrade = gradeList.Any() ? gradeList.Average() : 0;
+}
+
+<div class="page-header">
+    <h1>@Model.CourseCode - @Model.Title</h1>
+    <p>Course details overview</p>
+</div>
+
+<div class="card" style="margin-bottom:20px;">
+    <div class="grid-2">
+        <div>
+            <h3>Course Information</h3>
+            <p><strong>Title:</strong> @Model.Title</p>
+            <p><strong>Code:</strong> @Model.CourseCode</p>
+            <p><strong>Description:</strong> @(string.IsNullOrWhiteSpace(Model.Description) ? "No description available" : Model.Description)</p>
+            <p><strong>Schedule:</strong> @(string.IsNullOrWhiteSpace(Model.ScheduleText) ? "Not set" : Model.ScheduleText)</p>
+            <p><strong>Credits:</strong> @Model.Credits</p>
+            <p><strong>Capacity:</strong> @Model.Capacity</p>
+        </div>
+
+        <div>
+            <h3>Statistics</h3>
+            <p><strong>Enrolled Students:</strong> @enrolledCount</p>
+            <p><strong>Total Submissions:</strong> @submissionCount</p>
+            <p><strong>Average Grade:</strong> @avgGrade.ToString("0")%</p>
+            <p><strong>Assignments:</strong> @(Model.Assignments?.Count ?? 0)</p>
+            <p><strong>Materials:</strong> @(Model.Materials?.Count ?? 0)</p>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="margin-bottom:20px;">
+    <h3>Enrolled Students</h3>
+
+    @if (Model.Enrollments != null && Model.Enrollments.Any())
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Registration Number</th>
+                    <th>Email</th>
+                    <th>Final Grade</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var enrollment in Model.Enrollments)
+                {
+                    <tr>
+                        <td>@(enrollment.Student?.FullName ?? "-")</td>
+                        <td>@(enrollment.Student?.RegistrationNumber ?? "-")</td>
+                        <td>@(enrollment.Student?.Email ?? "-")</td>
+                        <td>@(enrollment.FinalGrade?.ToString("0") ?? "Not graded")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>No students enrolled yet.</p>
+    }
+</div>
+
+<div class="card">
+    <h3>Assignments</h3>
+
+    @if (Model.Assignments != null && Model.Assignments.Any())
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Due Date</th>
+                    <th>Total Marks</th>
+                    <th>Submissions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var assignment in Model.Assignments)
+                {
+                    <tr>
+                        <td>@assignment.Title</td>
+                        <td>@assignment.DueDate.ToString("dd/MM/yyyy")</td>
+                        <td>@assignment.TotalPoints</td>
+                        <td>@(assignment.Submissions?.Count ?? 0)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>No assignments available.</p>
+    }
+</div>

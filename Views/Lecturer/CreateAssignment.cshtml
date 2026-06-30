@@ -1,0 +1,64 @@
+﻿@model UniManage.ViewModels.CreateAssignmentViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Create Assignment";
+    var courseList = ViewBag.CourseList as List<SelectListItem> ?? new List<SelectListItem>();
+}
+
+<div class="page-header">
+    <h1>Create Assignment</h1>
+    <p>Add a new assignment for your course</p>
+</div>
+
+<div class="card" style="max-width: 760px;">
+    @Html.ValidationSummary(false, "", new { @class = "validation-summary-errors" })
+
+    <form asp-action="CreateAssignment" asp-controller="Lecturer" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="form-group">
+            <label asp-for="CourseId"></label>
+            <select asp-for="CourseId" asp-items="courseList" class="form-control">
+                <option value="">Select a course</option>
+            </select>
+            <span asp-validation-for="CourseId" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Title"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Description"></label>
+            <textarea asp-for="Description" class="form-control" rows="5"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label asp-for="DueDate"></label>
+                <input asp-for="DueDate" type="datetime-local" class="form-control"
+                       value="@(Model.DueDate == default ? "" : Model.DueDate.ToString("yyyy-MM-ddTHH:mm"))" />
+                <span asp-validation-for="DueDate" class="text-danger"></span>
+            </div>
+
+            <label asp-for="TotalPoints"></label>
+            <input asp-for="TotalPoints" class="form-control" />
+            <span asp-validation-for="TotalPoints" class="text-danger"></span>
+        </div>
+
+        <div class="form-actions" style="display:flex; gap:12px; margin-top:20px;">
+            <button type="submit" class="btn btn-primary">Create Assignment</button>
+            <a asp-action="Courses" asp-controller="Lecturer" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

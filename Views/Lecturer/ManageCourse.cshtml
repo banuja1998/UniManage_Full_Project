@@ -1,0 +1,355 @@
+﻿@model UniManage.ViewModels.LecturerManageCourseViewModel
+
+@{
+    ViewData["Title"] = "Manage Course";
+}
+
+<div class="manage-course-page">
+    <div class="manage-course-topbar">
+        <div>
+            <div class="course-chip">@Model.CourseCode</div>
+            <h1 class="manage-course-title">@Model.Title</h1>
+            <p class="manage-course-subtitle">
+                Manage course details, enrolled students, and assignments.
+            </p>
+        </div>
+
+        <div class="manage-course-actions">
+            <a asp-controller="Lecturer" asp-action="MyCourses" class="mc-btn mc-btn-light">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to Courses</span>
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="mc-alert mc-alert-success">
+            <i class="fas fa-check-circle"></i>
+            <span>@TempData["Success"]</span>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="mc-alert mc-alert-error">
+            <i class="fas fa-circle-exclamation"></i>
+            <span>@TempData["Error"]</span>
+        </div>
+    }
+
+    <div class="manage-course-grid">
+        <div class="manage-course-main">
+            <div class="mc-card">
+                <div class="mc-card-header">
+                    <div>
+                        <h2>Course Information</h2>
+                        <p>Update the core details of this course.</p>
+                    </div>
+                </div>
+
+                <form asp-action="ManageCourse" method="post" class="mc-form">
+                    @Html.AntiForgeryToken()
+                    <input asp-for="CourseId" type="hidden" />
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger mc-validation"></div>
+
+                    <div class="mc-form-grid two-col">
+                        <div class="mc-form-group">
+                            <label asp-for="CourseCode"></label>
+                            <input asp-for="CourseCode" class="mc-input" placeholder="Enter course code" />
+                            <span asp-validation-for="CourseCode" class="text-danger"></span>
+                        </div>
+
+                        <div class="mc-form-group">
+                            <label asp-for="Credits"></label>
+                            <input asp-for="Credits" class="mc-input" placeholder="Enter credits" />
+                            <span asp-validation-for="Credits" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mc-form-group">
+                        <label asp-for="Title"></label>
+                        <input asp-for="Title" class="mc-input" placeholder="Enter course title" />
+                        <span asp-validation-for="Title" class="text-danger"></span>
+                    </div>
+
+                    <div class="mc-form-group">
+                        <label asp-for="CourseName"></label>
+                        <input asp-for="CourseName" class="mc-input" placeholder="Enter course name" />
+                        <span asp-validation-for="CourseName" class="text-danger"></span>
+                    </div>
+
+                    <div class="mc-form-group">
+                        <label asp-for="Description"></label>
+                        <textarea asp-for="Description" class="mc-input mc-textarea" rows="5" placeholder="Enter course description"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="mc-form-grid two-col">
+                        <div class="mc-form-group">
+                            <label asp-for="Capacity"></label>
+                            <input asp-for="Capacity" class="mc-input" placeholder="Enter capacity" />
+                            <span asp-validation-for="Capacity" class="text-danger"></span>
+                        </div>
+
+                        <div class="mc-form-group">
+                            <label asp-for="ScheduleText"></label>
+                            <input asp-for="ScheduleText" class="mc-input" placeholder="Mon/Wed 10:00 AM - 12:00 PM" />
+                            <span asp-validation-for="ScheduleText" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mc-form-actions">
+                        <button type="submit" class="mc-btn mc-btn-dark">
+                            <i class="fas fa-floppy-disk"></i>
+                            <span>Save Changes</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="mc-card">
+                <div class="mc-card-header">
+                    <div>
+                        <h2>Enrolled Students</h2>
+                        <p>Students currently registered for this course.</p>
+                    </div>
+                    <div class="mc-badge">@((Model.Students?.Count ?? 0)) Students</div>
+                </div>
+
+                @if (Model.Students != null && Model.Students.Any())
+                {
+                    <div class="mc-table-wrap">
+                        <table class="mc-table">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Email</th>
+                                    <th>Registration No</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var student in Model.Students)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="student-cell">
+                                                <div class="student-avatar">
+                                                    @(string.IsNullOrWhiteSpace(student.FullName) ? "S" : student.FullName.Substring(0, 1).ToUpper())
+                                                </div>
+                                                <div>
+                                                    <div class="student-name">@student.FullName</div>
+                                                    <div class="student-meta">Student ID: @student.StudentId</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>@student.Email</td>
+                                        <td>@student.RegistrationNumber</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="mc-empty-state">
+                        <i class="fas fa-user-graduate"></i>
+                        <h3>No students enrolled</h3>
+                        <p>This course currently has no enrolled students.</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="manage-course-side">
+            <div class="mc-card mc-stats-card">
+                <div class="mc-card-header">
+                    <div>
+                        <h2>Overview</h2>
+                        <p>Quick course summary.</p>
+                    </div>
+                </div>
+
+                <div class="mc-stat-list">
+                    <div class="mc-stat-item">
+                        <div class="mc-stat-icon students">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <div>
+                            <div class="mc-stat-label">Students</div>
+                            <div class="mc-stat-value">@((Model.Students?.Count ?? 0))</div>
+                        </div>
+                    </div>
+
+                    <div class="mc-stat-item">
+                        <div class="mc-stat-icon assignments">
+                            <i class="bi bi-clipboard-check"></i>
+                        </div>
+                        <div>
+                            <div class="mc-stat-label">Assignments</div>
+                            <div class="mc-stat-value">@((Model.Assignments?.Count ?? 0))</div>
+                        </div>
+                    </div>
+
+                    <div class="mc-stat-item">
+                        <div class="mc-stat-icon capacity">
+                            <i class="bi bi-person-lines-fill"></i>
+                        </div>
+                        <div>
+                            <div class="mc-stat-label">Capacity</div>
+                            <div class="mc-stat-value">@Model.Capacity</div>
+                        </div>
+                    </div>
+
+                    <div class="mc-stat-item">
+                        <div class="mc-stat-icon credits">
+                            <i class="bi bi-award-fill"></i>
+                        </div>
+                        <div>
+                            <div class="mc-stat-label">Credits</div>
+                            <div class="mc-stat-value">@Model.Credits</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mc-card">
+                <div class="mc-card-header">
+                    <div>
+                        <h2>Assignments</h2>
+                        <p>Create and manage course assignments.</p>
+                    </div>
+                    <div class="mc-badge">@((Model.Assignments?.Count ?? 0)) Assignments</div>
+                </div>
+
+                <div class="assignment-create-box">
+                    <h3 class="assignment-form-title">Create Assignment</h3>
+
+                    <form asp-action="CreateAssignment" method="post" class="mc-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="courseId" value="@Model.CourseId" />
+
+                        <div class="mc-form-group">
+                            <label asp-for="NewAssignment.Title"></label>
+                            <input asp-for="NewAssignment.Title" class="mc-input" placeholder="Enter assignment title" />
+                            <span asp-validation-for="NewAssignment.Title" class="text-danger"></span>
+                        </div>
+
+                        <div class="mc-form-group">
+                            <label asp-for="NewAssignment.Description"></label>
+                            <textarea asp-for="NewAssignment.Description"
+                                      class="mc-input mc-textarea"
+                                      rows="4"
+                                      placeholder="Enter assignment description"></textarea>
+                            <span asp-validation-for="NewAssignment.Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="mc-form-grid two-col">
+                            <div class="mc-form-group">
+                                <label asp-for="NewAssignment.DueDate"></label>
+                                <input asp-for="NewAssignment.DueDate"
+                                       type="datetime-local"
+                                       class="mc-input"
+                                       value="@Model.NewAssignment.DueDate.ToString("yyyy-MM-ddTHH:mm")" />
+                                <span asp-validation-for="NewAssignment.DueDate" class="text-danger"></span>
+                            </div>
+
+                            <div class="mc-form-group">
+                                <label asp-for="NewAssignment.TotalPoints"></label>
+                                <input asp-for="NewAssignment.TotalPoints" class="mc-input" />
+                                <span asp-validation-for="NewAssignment.TotalPoints" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mc-form-actions">
+                            <button type="submit" class="mc-btn mc-btn-dark">
+                                <i class="fas fa-plus"></i>
+                                <span>Create Assignment</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                @if (Model.Assignments != null && Model.Assignments.Any())
+                {
+                    <div class="assignment-list assignment-crud-list">
+                        @foreach (var assignment in Model.Assignments)
+                        {
+                            <div class="assignment-item assignment-item-crud">
+                                <div class="assignment-icon">
+                                    <i class="bi bi-clipboard-check"></i>
+                                </div>
+
+                                <div class="assignment-content">
+                                    <div class="assignment-header">
+                                        <div class="assignment-title">@assignment.Title</div>
+
+                                        <div class="assignment-actions">
+                                            <a asp-action="EditAssignment"
+                                               asp-route-id="@assignment.AssignmentId"
+                                               class="action-btn edit-btn"
+                                               title="Edit">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </a>
+
+                                            <form asp-action="DeleteAssignment"
+                                                  method="post"
+                                                  onsubmit="return confirm('Are you sure you want to delete this assignment?');">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="id" value="@assignment.AssignmentId" />
+                                                <input type="hidden" name="courseId" value="@Model.CourseId" />
+
+                                                <button type="submit"
+                                                        class="action-btn delete-btn"
+                                                        title="Delete">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+
+                                    <div class="assignment-meta">
+                                        <i class="bi bi-calendar-event"></i>
+                                        <span>Due: @assignment.DueDate.ToString("dd MMM yyyy hh:mm tt")</span>
+                                    </div>
+
+                                    <div class="assignment-meta">
+                                        <i class="bi bi-star-fill"></i>
+                                        <span>Total Points: @assignment.TotalPoints.ToString("0.##")</span>
+                                    </div>
+
+                                    <div class="assignment-meta">
+                                        <i class="bi bi-layers"></i>
+                                        <span>Continuous Assignment</span>
+                                    </div>
+
+                                    <div class="assignment-meta">
+                                        <i class="bi bi-upload"></i>
+                                        <span>Submissions: @assignment.SubmissionCount</span>
+                                    </div>
+
+                                    @if (!string.IsNullOrWhiteSpace(assignment.Description))
+                                    {
+                                        <div class="assignment-desc">@assignment.Description</div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="mc-empty-mini">
+                        No assignments available.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

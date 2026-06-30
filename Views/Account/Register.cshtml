@@ -1,0 +1,464 @@
+@model UniManage.ViewModels.RegisterViewModel
+@using UniManage.Models
+
+@{
+    ViewData["Title"] = "Register";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="login-page">
+    <div class="login-wrapper">
+        <div class="login-brand">
+            <div class="login-logo">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M2.5 8.5 12 4l9.5 4.5L12 13 2.5 8.5Z"></path>
+                    <path d="M6 10.5V14c0 1.2 2.7 3 6 3s6-1.8 6-3v-3.5"></path>
+                </svg>
+            </div>
+            <h1>UniManage</h1>
+            <p>University Course Management System</p>
+        </div>
+
+        <div class="login-card">
+            <div class="login-tabs">
+                <a asp-controller="Account" asp-action="Login" class="login-tab">Login</a>
+                <a asp-controller="Account" asp-action="Register" class="login-tab active">Register</a>
+            </div>
+
+            <form asp-action="Register" method="post" class="login-form">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors"></div>
+
+                <div class="form-group">
+                    <label asp-for="FullName" class="login-label">Full Name</label>
+                    <input asp-for="FullName" class="login-input" placeholder="Enter your full name" />
+                    <span asp-validation-for="FullName" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label class="login-label">Select Role</label>
+
+                    <div class="role-grid">
+                        <label class="role-card">
+                            <input type="radio" asp-for="Role" value="@UserRole.Student" />
+                            <span class="role-box">
+                                <span class="role-icon student">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <path d="M2.5 8.5 12 4l9.5 4.5L12 13 2.5 8.5Z"></path>
+                                        <path d="M6 10.5V14c0 1.2 2.7 3 6 3s6-1.8 6-3v-3.5"></path>
+                                    </svg>
+                                </span>
+                                <span class="role-text">Student</span>
+                            </span>
+                        </label>
+
+                        <label class="role-card">
+                            <input type="radio" asp-for="Role" value="@UserRole.Lecturer" />
+                            <span class="role-box">
+                                <span class="role-icon lecturer">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v11a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5v-11Z"></path>
+                                        <path d="M8 8h8"></path>
+                                        <path d="M8 12h8"></path>
+                                        <path d="M12 8v8"></path>
+                                    </svg>
+                                </span>
+                                <span class="role-text">Lecturer</span>
+                            </span>
+                        </label>
+
+                        <label class="role-card">
+                            <input type="radio" asp-for="Role" value="@UserRole.Administrator" />
+                            <span class="role-box">
+                                <span class="role-icon admin">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <path d="M12 3 5 7v5c0 4.5 2.8 7.9 7 9 4.2-1.1 7-4.5 7-9V7l-7-4Z"></path>
+                                    </svg>
+                                </span>
+                                <span class="role-text">Administrator</span>
+                            </span>
+                        </label>
+                    </div>
+
+                    <span asp-validation-for="Role" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="RegistrationNumber" class="login-label">Registration Number</label>
+                    <input asp-for="RegistrationNumber" class="login-input" placeholder="Enter registration number" />
+                    <span asp-validation-for="RegistrationNumber" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Email" class="login-label">Email</label>
+                    <input asp-for="Email" class="login-input" placeholder="Enter your email" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Password" class="login-label">Password</label>
+                    <input asp-for="Password" type="password" class="login-input" placeholder="Enter your password" />
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="ConfirmPassword" class="login-label">Confirm Password</label>
+                    <input asp-for="ConfirmPassword" type="password" class="login-input" placeholder="Confirm your password" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="login-submit">Register</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+
+                    <style>
+    /* =========================
+       AUTH PAGE - LOGIN / REGISTER
+       ========================= */
+
+    .main-content.auth-page {
+        width: 100%;
+        min-height: 100vh;
+        overflow-y: auto;
+        display: block;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    .login-page,
+    .auth-page {
+        min-height: 100vh;
+        background: #f3f4f6;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 24px 16px;
+        box-sizing: border-box;
+    }
+
+    .login-wrapper,
+    .auth-wrapper {
+        width: 100%;
+        max-width: 430px;
+        margin: 0 auto;
+    }
+
+    .login-brand,
+    .auth-brand {
+        text-align: center;
+        margin-bottom: 18px;
+    }
+
+    .login-logo,
+    .auth-logo {
+        width: 52px;
+        height: 52px;
+        margin: 0 auto 14px;
+        border-radius: 14px;
+        background: #030521;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 10px 25px rgba(3, 5, 33, 0.15);
+    }
+
+        .login-logo svg,
+        .auth-logo svg {
+            width: 24px;
+            height: 24px;
+        }
+
+    .login-brand h1,
+    .auth-brand h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 800;
+        color: #0f172a;
+    }
+
+    .login-brand p,
+    .auth-brand p {
+        margin: 8px 0 0;
+        font-size: 14px;
+        color: #64748b;
+    }
+
+    .login-card,
+    .auth-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+        border: 1px solid #e5e7eb;
+    }
+
+    .login-tabs,
+    .auth-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 18px;
+    }
+
+    .login-tab,
+    .auth-tab {
+        text-decoration: none;
+        text-align: center;
+        padding: 13px 12px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-size: 15px;
+        background: #e5e7eb;
+        color: #111827;
+        transition: all 0.2s ease;
+    }
+
+        .login-tab.active,
+        .auth-tab.active {
+            background: #020617;
+            color: #ffffff;
+        }
+
+    .login-form,
+    .auth-form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px; /* reduced overall space */
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 4px; /* reduced label/input gap */
+        margin-bottom: 4px;
+    }
+
+    .login-label,
+    .auth-label {
+        font-size: 15px;
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 0;
+    }
+
+    .role-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 4px;
+    }
+
+    .role-card input[type="radio"] {
+        display: none;
+    }
+
+    .role-box {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        border: 1.5px solid #d1d5db;
+        border-radius: 14px;
+        background: #ffffff;
+        min-height: 100px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        padding: 12px 8px;
+        text-align: center;
+    }
+
+    .role-card input[type="radio"]:checked + .role-box {
+        border: 1.8px solid #111827;
+        box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+    }
+
+    .role-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ffffff;
+    }
+
+        .role-icon svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .role-icon.student {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+
+        .role-icon.lecturer {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+        }
+
+        .role-icon.admin {
+            background: linear-gradient(135deg, #a855f7, #9333ea);
+        }
+
+    .role-text {
+        font-size: 14px;
+        font-weight: 600;
+        color: #111827;
+    }
+
+    .login-input,
+    .auth-input {
+        width: 100%;
+        height: 44px; /* reduced input height */
+        border: 1px solid #d1d5db;
+        border-radius: 10px;
+        padding: 0 14px;
+        font-size: 14px;
+        color: #111827;
+        background: #f8fafc;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+        .login-input:focus,
+        .auth-input:focus {
+            border-color: #111827;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+        }
+
+        .login-input::placeholder,
+        .auth-input::placeholder {
+            color: #9ca3af;
+        }
+
+    .login-submit,
+    .auth-submit {
+        width: 100%;
+        height: 46px;
+        border: none;
+        border-radius: 10px;
+        background: #020617;
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-top: 6px;
+    }
+
+        .login-submit:hover,
+        .auth-submit:hover {
+            background: #0f172a;
+        }
+
+    .text-danger,
+    .field-validation-error,
+    .validation-summary-errors {
+        color: #dc2626;
+        font-size: 13px;
+    }
+
+    .validation-summary-errors {
+        margin-bottom: 4px;
+    }
+
+        .validation-summary-errors ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+    /* Tablet */
+    @@media (max-width: 768px) {
+        .login-page,
+        .auth-page {
+            padding: 20px 14px;
+        }
+
+        .login-card,
+        .auth-card {
+            padding: 20px;
+        }
+    }
+
+    /* Mobile */
+    @@media (max-width: 480px) {
+        .login-page,
+        .auth-page {
+            padding: 16px 12px;
+            align-items: flex-start;
+        }
+
+        .login-wrapper,
+        .auth-wrapper {
+            max-width: 100%;
+        }
+
+        .login-card,
+        .auth-card {
+            padding: 18px;
+            border-radius: 14px;
+        }
+
+        .login-tabs,
+        .auth-tabs {
+            gap: 6px;
+        }
+
+        .login-tab,
+        .auth-tab {
+            padding: 12px 10px;
+            font-size: 14px;
+        }
+
+        .role-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .role-box {
+            min-height: 88px;
+        }
+
+        .login-brand h1,
+        .auth-brand h1 {
+            font-size: 22px;
+        }
+
+        .login-brand p,
+        .auth-brand p {
+            font-size: 13px;
+        }
+    }
+
+    /* Short height screens */
+    @@media (max-height: 700px) {
+        .login-page,
+        .auth-page {
+            align-items: flex-start;
+            padding-top: 16px;
+            padding-bottom: 16px;
+        }
+
+        .login-brand,
+        .auth-brand {
+            margin-bottom: 14px;
+        }
+
+        .login-card,
+        .auth-card {
+            padding: 18px;
+        }
+
+        .role-box {
+            min-height: 84px;
+        }
+    }
+  </style>

@@ -1,0 +1,178 @@
+@model UniManage.ViewModels.LecturerMessagesViewModel
+@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Messages";
+    var currentUserId = int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var uid) ? uid : 0;
+}
+
+<div class="messages-page">
+    @* <div class="messages-header">
+        <div>
+            <h1>Messages</h1>
+            <p>Welcome back, @User.Identity?.Name</p>
+        </div>
+    </div> *@
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert-success-box">
+            @TempData["Success"]
+        </div>
+    }
+
+    <div class="messages-layout">
+        <div class="messages-sidebar-card">
+            <a asp-controller="Lecturer"
+               asp-action="Messages"
+               asp-route-compose="true"
+               class="compose-btn">
+                <i class="fas fa-paper-plane"></i>
+                <span>Compose</span>
+            </a>
+
+            <div class="search-wrap">
+                <i class="fas fa-search"></i>
+                <input type="text" id="messageSearch" class="search-box" placeholder="Search messages..." />
+            </div>
+
+            <div class="message-list">
+                @if (Model.Messages != null && Model.Messages.Any())
+                {
+                    @foreach (var item in Model.Messages)
+                    {
+                        var otherUser = item.SenderId == currentUserId
+                        ? item.Receiver?.FullName
+                        : item.Sender?.FullName;
+
+                        var preview = !string.IsNullOrWhiteSpace(item.Body) && item.Body.Length > 65
+                        ? item.Body.Substring(0, 65) + "..."
+                        : item.Body;
+
+                        var activeClass = Model.SelectedMessage != null && Model.SelectedMessage.MessageId == item.MessageId
+                        ? "message-item active"
+                        : "message-item";
+
+                        <a asp-controller="Lecturer"
+                           asp-action="Messages"
+                           asp-route-id="@item.MessageId"
+                           class="@activeClass">
+                            <div class="message-item-top">
+                                <div class="message-name">@otherUser</div>
+                                @if (!item.IsRead && item.ReceiverId == currentUserId)
+                                {
+                                    <span class="unread-dot"></span>
+                                }
+                            </div>
+                            <div class="message-subject">@item.Subject</div>
+                            <div class="message-preview">@preview</div>
+                        </a>
+                    }
+                }
+                else
+                {
+                    <div class="empty-state">
+                        No messages found.
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="messages-content-card">
+            @if (Model.ComposeMode)
+            {
+                <div class="compose-header">
+                    <h2>New Message</h2>
+                    <a asp-controller="Lecturer" asp-action="Messages" class="cancel-link">Cancel</a>
+                </div>
+
+                <form asp-controller="Lecturer" asp-action="SendMessage" method="post" class="compose-form">
+                    @Html.AntiForgeryToken()
+
+                    <div asp-validation-summary="ModelOnly" class="text-danger validation-box"></div>
+
+                    <div class="form-group">
+                        <label asp-for="NewMessage.ReceiverId">To</label>
+                        <select asp-for="NewMessage.ReceiverId" class="form-control custom-input">
+                            <option value="">Recipient email or name</option>
+                            @if (Model.Users != null && Model.Users.Any())
+                            {
+                                @foreach (var user in Model.Users)
+                                {
+                                    <option value="@user.UserId">@user.FullName (@user.Email)</option>
+                                }
+                            }
+                        </select>
+                        <span asp-validation-for="NewMessage.ReceiverId" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="NewMessage.Subject">Subject</label>
+                        <input asp-for="NewMessage.Subject" class="form-control custom-input" placeholder="Message subject" />
+                        <span asp-validation-for="NewMessage.Subject" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="NewMessage.Body">Message</label>
+                        <textarea asp-for="NewMessage.Body"
+                                  class="form-control custom-input message-box"
+                                  rows="10"
+                                  placeholder="Type your message here..."></textarea>
+                        <span asp-validation-for="NewMessage.Body" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="send-btn">
+                        <i class="fas fa-paper-plane"></i>
+                        <span>Send Message</span>
+                    </button>
+                </form>
+            }
+            else if (Model.SelectedMessage != null)
+            {
+                <div class="read-card">
+                    <div class="compose-header">
+                        <h2>@Model.SelectedMessage.Subject</h2>
+                        <a asp-controller="Lecturer" asp-action="Messages" asp-route-compose="true" class="cancel-link">Reply</a>
+                    </div>
+
+                    <div class="message-meta">
+                        <div><strong>From:</strong> @Model.SelectedMessage.Sender?.FullName</div>
+                        <div><strong>To:</strong> @Model.SelectedMessage.Receiver?.FullName</div>
+                        <div><strong>Date:</strong> @Model.SelectedMessage.SentAt.ToString("dd MMM yyyy hh:mm tt")</div>
+                    </div>
+
+                    <div class="message-read-body">
+                        @Model.SelectedMessage.Body
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="empty-message-view">
+                    <i class="fas fa-envelope-open-text"></i>
+                    <h3>No Message Selected</h3>
+                    <p>Select a message from the left panel to read it.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const searchInput = document.getElementById('messageSearch');
+
+        if (searchInput) {
+            searchInput.addEventListener('keyup', function () {
+                const value = this.value.toLowerCase();
+                const items = document.querySelectorAll('.message-item');
+
+                items.forEach(item => {
+                    item.style.display = item.innerText.toLowerCase().includes(value) ? 'block' : 'none';
+                });
+            });
+        }
+    </script>
+}

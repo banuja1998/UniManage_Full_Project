@@ -1,0 +1,59 @@
+﻿@model UniManage.Models.Submission
+
+@{
+    ViewData["Title"] = "Grade Submission";
+}
+
+<div class="page-header">
+    <h1>Grade Submission</h1>
+    <p>Review and grade student work</p>
+</div>
+
+@if (TempData["Error"] != null)
+{
+    <div class="error-alert">
+        @TempData["Error"]
+    </div>
+}
+
+<div class="card" style="max-width: 760px; border-radius: 18px;">
+    <form asp-action="GradeSubmission" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.SubmissionId" />
+
+        <div class="form-group">
+            <label>Student</label>
+            <input class="form-control" value="@Model.Student?.FullName" disabled />
+        </div>
+
+        <div class="form-group">
+            <label>Student ID</label>
+            <input class="form-control" value="@Model.Student?.RegistrationNumber" disabled />
+        </div>
+
+        <div class="form-group">
+            <label>Assignment</label>
+            <input class="form-control" value="@Model.Assignment?.Title" disabled />
+        </div>
+
+        <div class="form-group">
+            <label>Submitted At</label>
+            <input class="form-control" value="@Model.SubmittedAt.ToString("dd MMM yyyy hh:mm tt")" disabled />
+        </div>
+
+        <div class="form-group">
+            <label for="grade">Grade</label>
+            <input id="grade" name="grade" type="number" step="0.01" class="form-control" value="@Model.Grade" />
+        </div>
+
+        <div class="form-group">
+            <label for="feedback">Feedback</label>
+            <textarea id="feedback" name="feedback" class="form-control" rows="5">@Model.Feedback</textarea>
+        </div>
+
+        <div style="display:flex; gap:12px; margin-top:20px;">
+            <button type="submit" class="dark-btn" style="border:none;">Save Grade</button>
+            <a asp-action="Submissions" class="outline-btn">Cancel</a>
+        </div>
+    </form>
+</div>

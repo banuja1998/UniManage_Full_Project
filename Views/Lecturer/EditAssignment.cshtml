@@ -1,0 +1,69 @@
+﻿@model UniManage.ViewModels.AssignmentFormViewModel
+
+@{
+    ViewData["Title"] = "Edit Assignment";
+}
+
+<div class="manage-course-page">
+    <div class="manage-course-topbar">
+        <div>
+            <h1 class="manage-course-title">Edit Assignment</h1>
+            <p class="manage-course-subtitle">Update assignment details.</p>
+        </div>
+
+        <div class="manage-course-actions">
+            <a asp-action="ManageCourse" asp-route-id="@ViewBag.CourseId" class="mc-btn mc-btn-light">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to Course</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="mc-card" style="max-width: 850px;">
+        <form asp-action="EditAssignment" method="post" class="mc-form">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="courseId" value="@ViewBag.CourseId" />
+            <input asp-for="AssignmentId" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly" class="text-danger mc-validation"></div>
+
+            <div class="mc-form-group">
+                <label asp-for="Title"></label>
+                <input asp-for="Title" class="mc-input" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="mc-form-group">
+                <label asp-for="Description"></label>
+                <textarea asp-for="Description" class="mc-input mc-textarea" rows="5"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="mc-form-grid two-col">
+                <div class="mc-form-group">
+                    <label asp-for="DueDate"></label>
+                    <input asp-for="DueDate" type="datetime-local" class="mc-input" />
+                    <span asp-validation-for="DueDate" class="text-danger"></span>
+                </div>
+
+                <div class="mc-form-group">
+                    <label asp-for="TotalPoints"></label>
+                    <input asp-for="TotalPoints" class="mc-input" />
+                    <span asp-validation-for="TotalPoints" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mc-form-actions">
+                <button type="submit" class="mc-btn mc-btn-dark">
+                    <i class="fas fa-floppy-disk"></i>
+                    <span>Save Changes</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,51 @@
+﻿@model UniManage.ViewModels.UploadMaterialViewModel
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    ViewData["Title"] = "Upload Material";
+    var courseList = ViewBag.CourseList as List<SelectListItem> ?? new List<SelectListItem>();
+}
+
+<div class="page-header">
+    <h1>Upload Material</h1>
+    <p>Share course resources with students</p>
+</div>
+
+<div class="card" style="max-width: 760px;">
+    @Html.ValidationSummary(false, "", new { @class = "validation-summary-errors" })
+
+    <form asp-action="UploadMaterial" asp-controller="Lecturer" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="form-group">
+            <label asp-for="CourseId"></label>
+            <select asp-for="CourseId" asp-items="courseList" class="form-control">
+                <option value="">Select a course</option>
+            </select>
+            <span asp-validation-for="CourseId" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="Title"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="File"></label>
+            <input asp-for="File" type="file" class="form-control" />
+            <span asp-validation-for="File" class="text-danger"></span>
+        </div>
+
+        <div class="form-actions" style="display:flex; gap:12px; margin-top:20px;">
+            <button type="submit" class="btn btn-primary">Upload Material</button>
+            <a asp-action="MyCourses" asp-controller="Lecturer" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

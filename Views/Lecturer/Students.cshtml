@@ -1,0 +1,82 @@
+﻿@model IEnumerable<UniManage.Models.User>
+
+@{
+    ViewData["Title"] = "Students";
+    var courses = ViewBag.Courses as List<UniManage.Models.Course>;
+    var selectedCourseId = ViewBag.SelectedCourseId as int?;
+}
+
+<div class="lecturer-page">
+    <div class="page-topbar">
+        <div>
+            <h1 class="page-title">Students</h1>
+            <p class="page-subtitle">Manage enrolled students in your courses</p>
+        </div>
+    </div>
+
+    <div class="dashboard-card">
+        <div class="card-header-row">
+            <div>
+                <h3 class="card-title">Student List</h3>
+                <p class="card-subtitle">View students enrolled in a selected course</p>
+            </div>
+        </div>
+
+        <form method="get" asp-action="Students" asp-controller="Lecturer" class="students-filter-form">
+            <div class="form-group-inline">
+                <label for="courseId">Select Course</label>
+                <select id="courseId" name="courseId" class="form-select" onchange="this.form.submit()">
+                    @if (courses != null && courses.Any())
+                    {
+                        foreach (var course in courses)
+                        {
+                            if (selectedCourseId == course.CourseId)
+                            {
+                                <option value="@course.CourseId" selected>@course.Title</option>
+                            }
+                            else
+                            {
+                                <option value="@course.CourseId">@course.Title</option>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <option value="">No courses available</option>
+                    }
+                </select>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Registration Number</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var student in Model)
+                        {
+                            <tr>
+                                <td>@student.FullName</td>
+                                <td>@student.Email</td>
+                                <td>@student.RegistrationNumber</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3" class="empty-state">No students found for this course.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

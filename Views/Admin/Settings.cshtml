@@ -1,0 +1,52 @@
+@model UniManage.ViewModels.SystemSettingsViewModel
+
+@{
+    ViewData["Title"] = "System Settings";
+}
+
+<div class="page-header">
+    <h1>System</h1>
+    <p>Configure system parameters and preferences</p>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert success">
+        @TempData["Success"]
+    </div>
+}
+
+<div class="card settings-card">
+    <form asp-action="Settings" method="post">
+
+        <div class="form-group">
+            <label asp-for="SemesterName"></label>
+            <input asp-for="SemesterName" class="form-control" placeholder="e.g. 2025 Semester 1" />
+            <span asp-validation-for="SemesterName" class="text-danger"></span>
+        </div>
+
+        <div class="form-group">
+            <label asp-for="MaxEnrollmentPerCourse"></label>
+            <input asp-for="MaxEnrollmentPerCourse" type="number" class="form-control" />
+        </div>
+
+        <div class="form-group toggle">
+            <label>
+                <input asp-for="EnableNotifications" type="checkbox" />
+                Enable Notifications
+            </label>
+        </div>
+
+        <div class="form-group toggle">
+            <label>
+                <input asp-for="EnableTwoFactorAuth" type="checkbox" />
+                Enable Two-Factor Authentication
+            </label>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn primary">Save Settings</button>
+        </div>
+
+    </form>
+</div>

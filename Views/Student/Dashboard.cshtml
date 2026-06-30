@@ -1,0 +1,437 @@
+@model UniManage.ViewModels.StudentDashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="student-dashboard-page">
+
+    <div class="student-dashboard-stats">
+        <div class="student-stat-card">
+            <div class="student-stat-icon blue">
+                <i class="bi bi-book"></i>
+            </div>
+            <div class="student-stat-info">
+                <div class="student-stat-value">@Model.EnrolledCourses</div>
+                <div class="student-stat-label">Enrolled Courses</div>
+            </div>
+        </div>
+
+        <div class="student-stat-card">
+            <div class="student-stat-icon green">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <div class="student-stat-info">
+                <div class="student-stat-value">@Model.CurrentGPA.ToString("0.00")</div>
+                <div class="student-stat-label">Current GPA</div>
+            </div>
+        </div>
+
+        <div class="student-stat-card">
+            <div class="student-stat-icon orange">
+                <i class="bi bi-clock-history"></i>
+            </div>
+            <div class="student-stat-info">
+                <div class="student-stat-value">@Model.PendingAssignments</div>
+                <div class="student-stat-label">Pending Assignments</div>
+            </div>
+        </div>
+
+        <div class="student-stat-card">
+            <div class="student-stat-icon purple">
+                <i class="bi bi-envelope"></i>
+            </div>
+            <div class="student-stat-info">
+                <div class="student-stat-value">@Model.UnreadMessages</div>
+                <div class="student-stat-label">Unread Messages</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="student-dashboard-main-grid">
+        <div class="student-dashboard-panel">
+            <div class="student-panel-header">
+                <h3>My Courses</h3>
+            </div>
+
+            <div class="student-courses-list">
+                @if (Model.MyCourses != null && Model.MyCourses.Any())
+                {
+                    foreach (var course in Model.MyCourses)
+                    {
+                        <div class="student-course-card">
+                            <div class="student-course-top">
+                                <div>
+                                    <div class="student-course-code">@course.CourseCode</div>
+                                    <div class="student-course-title">@course.CourseTitle</div>
+                                </div>
+                                <span class="student-grade-badge">@course.Grade</span>
+                            </div>
+
+                            <div class="student-progress-label-row">
+                                <span>Progress</span>
+                                <span>@course.Progress%</span>
+                            </div>
+
+                            <div class="student-progress-track">
+                                <div class="student-progress-fill" style="width:@(course.Progress)%"></div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="student-empty-box">No enrolled courses found.</div>
+                }
+            </div>
+        </div>
+
+        <div class="student-dashboard-panel">
+            <div class="student-panel-header">
+                <h3>Upcoming Assignments</h3>
+            </div>
+
+            <div class="student-assignments-list">
+                @if (Model.UpcomingAssignments != null && Model.UpcomingAssignments.Any())
+                {
+                    foreach (var item in Model.UpcomingAssignments)
+                    {
+                        <div class="student-upcoming-card">
+                            <div class="student-upcoming-top">
+                                <div>
+                                    <div class="student-upcoming-title">@item.Title</div>
+                                    <div class="student-upcoming-course">@item.CourseCode</div>
+                                </div>
+
+                                <div class="student-upcoming-icon">
+                                    <i class="bi bi-file-earmark-text"></i>
+                                </div>
+                            </div>
+
+                            <div class="student-upcoming-bottom">
+                                <div class="student-upcoming-date">
+                                    Due: @item.DueDate.ToString("dd/MM/yyyy")
+                                </div>
+
+                                <span class="student-status-badge @(item.IsSubmitted ? "submitted" : "not-submitted")">
+                                    @(item.IsSubmitted ? "Submitted" : "Not Submitted")
+                                </span>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="student-empty-box">No upcoming assignments found.</div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="student-dashboard-panel student-recent-grades-panel">
+        <div class="student-panel-header">
+            <h3>Recent Grades</h3>
+        </div>
+
+        @if (Model.RecentGrades != null && Model.RecentGrades.Any())
+        {
+            <div class="student-grades-table-wrap">
+                <table class="student-grades-table">
+                    <thead>
+                        <tr>
+                            <th>Assignment</th>
+                            <th>Course</th>
+                            <th>Grade</th>
+                            <th>Feedback</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var grade in Model.RecentGrades)
+                        {
+                            <tr>
+                                <td>@grade.AssignmentTitle</td>
+                                <td>@grade.CourseCode</td>
+                                <td>
+                                    <span class="student-mark-badge">@grade.Score</span>
+                                </td>
+                                <td>@grade.Feedback</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="student-empty-box">No recent grades found.</div>
+        }
+    </div>
+
+</div>
+<style>
+                                      .student-dashboard-page {
+    padding: 18px 0 24px;
+}
+
+.student-dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.student-stat-card {
+    background: #fff;
+    border: 1px solid #dbe2ea;
+    border-radius: 18px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 96px;
+}
+
+.student-stat-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.student-stat-icon.blue {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.student-stat-icon.green {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+.student-stat-icon.orange {
+    background: #ffedd5;
+    color: #ea580c;
+}
+
+.student-stat-icon.purple {
+    background: #f3e8ff;
+    color: #9333ea;
+}
+
+.student-stat-value {
+    font-size: 32px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.student-stat-label {
+    font-size: 14px;
+    color: #64748b;
+    line-height: 1.3;
+}
+
+.student-dashboard-main-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.student-dashboard-panel {
+    background: #fff;
+    border: 1px solid #dbe2ea;
+    border-radius: 18px;
+    padding: 18px;
+}
+
+.student-panel-header {
+    margin-bottom: 14px;
+}
+
+.student-panel-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.student-courses-list,
+.student-assignments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.student-course-card,
+.student-upcoming-card {
+    background: #f8fafc;
+    border: 1px solid #dbe2ea;
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.student-course-top,
+.student-upcoming-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.student-course-code,
+.student-upcoming-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.student-course-title,
+.student-upcoming-course {
+    font-size: 14px;
+    color: #64748b;
+    margin-top: 2px;
+}
+
+.student-grade-badge {
+    background: #dcfce7;
+    color: #15803d;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.student-progress-label-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #64748b;
+    margin-bottom: 6px;
+}
+
+.student-progress-track {
+    width: 100%;
+    height: 8px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    overflow: hidden;
+}
+
+.student-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: #020617;
+}
+
+.student-upcoming-icon {
+    color: #64748b;
+    font-size: 18px;
+}
+
+.student-upcoming-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.student-upcoming-date {
+    font-size: 13px;
+    color: #64748b;
+}
+
+.student-status-badge {
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.student-status-badge.submitted {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.student-status-badge.not-submitted {
+    background: #ffedd5;
+    color: #ea580c;
+}
+
+.student-recent-grades-panel {
+    padding-top: 18px;
+}
+
+.student-grades-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.student-grades-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.student-grades-table th,
+.student-grades-table td {
+    text-align: left;
+    padding: 14px 12px;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 14px;
+}
+
+.student-grades-table th {
+    color: #0f172a;
+    font-weight: 800;
+}
+
+.student-grades-table td {
+    color: #334155;
+}
+
+.student-mark-badge {
+    background: #dcfce7;
+    color: #15803d;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-block;
+}
+
+.student-empty-box {
+    padding: 18px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+    color: #64748b;
+    background: #f8fafc;
+    font-size: 14px;
+}
+
+@@media (max-width: 1200px) {
+    .student-dashboard-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@@media (max-width: 900px) {
+    .student-dashboard-main-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .student-dashboard-stats {
+        grid-template-columns: 1fr;
+    }
+}
+                                   
+    
+    
+</style>

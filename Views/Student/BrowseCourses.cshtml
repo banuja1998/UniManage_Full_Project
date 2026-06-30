@@ -1,0 +1,23 @@
+@model IEnumerable<UniManage.Models.Course>
+@{ ViewData["Title"] = "Browse"; }
+@* <div class="page-header"><h1>Browse Courses</h1><p>Search and enroll in available courses</p></div> *@
+<form method="get" class="card" style="margin-bottom:20px;"><input name="search" placeholder="Search courses by name or code..." value="@Context.Request.Query["search"]" /></form>
+<div class="grid-2">
+@foreach (var item in Model)
+{
+  var enrolled = item.Enrollments?.Count ?? 0;
+  var percent = item.Capacity == 0 ? 0 : (int)((double)enrolled / item.Capacity * 100);
+  <div class="course-card">
+    <div class="row-between"><h3>@item.CourseCode</h3><span class="badge purple">@item.Credits Credits</span></div>
+    <div>@item.Title</div><p>@item.Description</p>
+    <div><strong>Instructor:</strong> @(item.Lecturer?.FullName ?? "Not assigned")</div>
+    <div><strong>Schedule:</strong> @item.ScheduleText</div>
+    <div style="margin:12px 0;"><div class="progress"><div style="width:@percent%"></div></div></div>
+    <form asp-action="Enroll" method="post">
+      @Html.AntiForgeryToken()
+      <input type="hidden" name="id" value="@item.CourseId" />
+      <button class="btn full" type="submit">Enroll Now</button>
+    </form>
+  </div>
+}
+</div>
